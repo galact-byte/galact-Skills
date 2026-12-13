@@ -1,9 +1,6 @@
-# Trellis engine artifacts (regenerable via `trellis update` per .version)
-scripts/
-agents/
-
 # Developer identity (local only)
 .developer
+hooks.local.json
 
 # Current task pointer (each dev works on different task)
 .current-task

@@ -97,3 +97,4 @@ htmlcov/
 /galact-skills.zip
 /.trellis/scripts/
 /.trellis/agents/
+/.agents/skills/trellis-*/
