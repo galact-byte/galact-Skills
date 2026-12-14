@@ -50,7 +50,7 @@
     ".pi/agents/trellis-check.md": "0ee287d3f44e623413b171a1bd7f899210ec7ebabeca91e8137eaaab623ab45e",
     ".pi/agents/trellis-implement.md": "607ef216d146f7faafa2e92afc7563fce737e55f16b835cdf5143d15d0fe807f",
     ".pi/agents/trellis-research.md": "e6fe57bdbd76a193748bfc66e29bef9633cd7e43fa9afbab034732cd0ea65047",
-    ".pi/extensions/trellis/index.ts": "8bd69aea36d2ddbeafb9e6bc078459d4d5139969b1a7bbb095226215e3c2a63c",
+    ".pi/extensions/trellis/index.ts": "838ada2486ef059bf83678511e0f1de989fbedac6bc0248e5feacfab35d4f1b5",
     ".pi/settings.json": "b68f37c04a7007d2b52d5a87326e3786edbc903bfa518358830dd85727c13d7c",
     "AGENTS.md": "6cacfe99748b435d0660c2463c697bc323d53798aecf3492283ca8eac1b29682",
     ".trellis/agents/check.md": "edb4f57361407249a53bf5998ebf91c40d2b969e826a2c5e1b4e813a08bcb175",
@@ -90,7 +90,7 @@
     ".trellis/scripts/common/spec_match.py": "a388f5d8282ad2143dec862cd7969ee55da986c7ce9ee7ebdf83eb0dd1abd003",
     ".trellis/scripts/common/spec_inject.py": "db93666b9722d7ea33e1bd82e7fc2e2e808c290344a8f5bf9d3a03add45f6656",
     ".agents/skills/trellis-session-insight/references/organize-history.md": "ba05a7b49f4f7c1a98687ae5c4de80f66cd5fd5593ff7e0e5006c591a9fa18f4",
-    ".pi/hooks/inject-spec-context.py": "d3447f04fa299e1715d46ce6cd9016e47be14a777c5f2819d7261d7e61e06ba1",
-    ".trellis/scripts/python.cjs": "aa15c85bbf62a919dfb979c4e7926a46f5217e3a831b4f38d3e677a0ee3e60de"
+    ".trellis/scripts/python.cjs": "aa15c85bbf62a919dfb979c4e7926a46f5217e3a831b4f38d3e677a0ee3e60de",
+    ".pi/extensions/trellis/hooks/inject-spec-context.py": "d3447f04fa299e1715d46ce6cd9016e47be14a777c5f2819d7261d7e61e06ba1"
   }
 }
