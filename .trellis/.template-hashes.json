@@ -50,7 +50,7 @@
     ".pi/agents/trellis-check.md": "0ee287d3f44e623413b171a1bd7f899210ec7ebabeca91e8137eaaab623ab45e",
     ".pi/agents/trellis-implement.md": "607ef216d146f7faafa2e92afc7563fce737e55f16b835cdf5143d15d0fe807f",
     ".pi/agents/trellis-research.md": "e6fe57bdbd76a193748bfc66e29bef9633cd7e43fa9afbab034732cd0ea65047",
-    ".pi/extensions/trellis/index.ts": "838ada2486ef059bf83678511e0f1de989fbedac6bc0248e5feacfab35d4f1b5",
+    ".pi/extensions/trellis/index.ts": "b83aac47a420d74cfea12d0d8384ac57ce0727cfa76036d6af00eef9af26f164",
     ".pi/settings.json": "b68f37c04a7007d2b52d5a87326e3786edbc903bfa518358830dd85727c13d7c",
     "AGENTS.md": "6cacfe99748b435d0660c2463c697bc323d53798aecf3492283ca8eac1b29682",
     ".trellis/agents/check.md": "edb4f57361407249a53bf5998ebf91c40d2b969e826a2c5e1b4e813a08bcb175",
@@ -59,7 +59,7 @@
     ".trellis/scripts/add_session.py": "61fa2e0b441ce254438c3916f7fc07ff12d49f96583e8704a169cef8916820c1",
     ".trellis/scripts/common/active_task.py": "d5fbfa5d90bd39584e1b39d2c526e2d66038873013f95ea50533f5601b617852",
     ".trellis/scripts/common/cli_adapter.py": "803e11bffa01c8d28f06571cdcbc84fb5a4dfb8298cc21ab415ac6894c5f9476",
-    ".trellis/scripts/common/config.py": "14bc74095fce96cec50cff75ca823da0da5159947eeef9a0fc36323b120d35c7",
+    ".trellis/scripts/common/config.py": "4b568b191f3f8279f6060d9f63e22d53b112bf179569e0a8bb2738d76ee382de",
     ".trellis/scripts/common/developer.py": "be6c0a37e80684441607f39bab0e8acbbd1e18da5f0849cf7e49beca309adc57",
     ".trellis/scripts/common/git.py": "5605b71662e524b47632030d9db9245121a5cba85b5521eeb524ed464d840ff5",
     ".trellis/scripts/common/git_context.py": "be0c68d4b566319484cf95a3ca6d6dee18e00f040cecadea6a98f10dc445f967",
@@ -91,6 +91,6 @@
     ".trellis/scripts/common/spec_inject.py": "db93666b9722d7ea33e1bd82e7fc2e2e808c290344a8f5bf9d3a03add45f6656",
     ".agents/skills/trellis-session-insight/references/organize-history.md": "ba05a7b49f4f7c1a98687ae5c4de80f66cd5fd5593ff7e0e5006c591a9fa18f4",
     ".trellis/scripts/python.cjs": "6a3044c40a672726ea169e9f10d6194d86ecf8271e86fbf7f1fa4305c61bbcd9",
-    ".pi/extensions/trellis/hooks/inject-spec-context.py": "d3447f04fa299e1715d46ce6cd9016e47be14a777c5f2819d7261d7e61e06ba1"
+    ".pi/extensions/trellis/hooks/inject-spec-context.py": "46d33fbf868a9184f5324e4733f7e536e35dc24543b23a5082d6d22985af2890"
   }
 }
