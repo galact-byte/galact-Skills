@@ -90,7 +90,7 @@
     ".trellis/scripts/common/spec_match.py": "a388f5d8282ad2143dec862cd7969ee55da986c7ce9ee7ebdf83eb0dd1abd003",
     ".trellis/scripts/common/spec_inject.py": "db93666b9722d7ea33e1bd82e7fc2e2e808c290344a8f5bf9d3a03add45f6656",
     ".agents/skills/trellis-session-insight/references/organize-history.md": "ba05a7b49f4f7c1a98687ae5c4de80f66cd5fd5593ff7e0e5006c591a9fa18f4",
-    ".trellis/scripts/python.cjs": "aa15c85bbf62a919dfb979c4e7926a46f5217e3a831b4f38d3e677a0ee3e60de",
+    ".trellis/scripts/python.cjs": "6a3044c40a672726ea169e9f10d6194d86ecf8271e86fbf7f1fa4305c61bbcd9",
     ".pi/extensions/trellis/hooks/inject-spec-context.py": "d3447f04fa299e1715d46ce6cd9016e47be14a777c5f2819d7261d7e61e06ba1"
   }
 }
