@@ -154,8 +154,8 @@ Phase 3: Finish  → verify, update spec, commit, and wrap up
 
 ### Request Triage
 
-- Small task: conversation, explanation, or a single-file / local change that does not cross modules or touch architecture, data, or compatibility. Do it directly in this turn; do not ask whether to create a Trellis task and do not create one.
-- Larger task: anything beyond that. Create a Trellis task without asking and enter planning. Lightweight tasks may be PRD-only; complex tasks (cross-module, architectural, data, compatibility, or multi-deliverable) need `prd.md`, `design.md`, and `implement.md`. Ask the user to review the plan before `task.py start`.
+- Small task: answer questions and handle a bounded local change directly without a task. File count alone does not determine scope: a fix, its tests and related docs can be one local change. Cross-module behavior, architecture, data or compatibility changes require planning even in one file.
+- Larger task: check `task.py list` and reuse a matching open task; otherwise create one without asking. Continue approved work within scope. For new plans, lightweight tasks may be PRD-only; complex tasks (cross-module, architectural, data, compatibility, or multiple independent deliverables) need `prd.md`, `design.md`, and `implement.md`. Ask the user to review the plan before `task.py start`.
 - An explicit user instruction wins: create a task when asked to, and skip Trellis when told not to use it.
 - Creating a task is not approval to start implementation. Planning still happens first.
 
@@ -163,8 +163,8 @@ Phase 3: Finish  → verify, update spec, commit, and wrap up
 
 [workflow-state:no_task]
 No active task. Classify the current turn before acting; do not ask whether to create a task.
-Small task (conversation, or a single-file / local change with no cross-module, architecture, data, or compatibility impact): do it directly without a Trellis task.
-Larger task: create a Trellis task without asking, load `trellis-brainstorm`, and plan; ask the user to review the plan before `task.py start`.
+Small task: answer questions or make a local fix with tests/docs directly without a task. Before editing even without a task, use `trellis-before-dev` for applicable specs. File count alone is not scope. Plan cross-module behavior, architecture, data or compatibility changes.
+Larger task: check `task.py list`; reuse a matching open task, otherwise create one without asking. Continue approved work in scope. For new plans load `trellis-brainstorm` and get user review before `task.py start`.
 An explicit user instruction to create or skip a task wins.
 [/workflow-state:no_task]
 
@@ -220,7 +220,8 @@ Inline mode: skip jsonl curation; Phase 2 reads artifacts/specs via `trellis-bef
 [workflow-state:in_progress]
 Tools: `trellis-implement` / `trellis-research` name sub-agent roles dispatched through your platform's sub-agent mechanism, not skills the main session loads itself (on Claude Code: use the Task/Agent tool, never the Skill tool). `trellis-update-spec` is a skill. `trellis-check` exists as both; use the skill in the main session unless the dispatch rules below allow an independent check.
 On DeepSeek Harness, role instructions ship as collision-free `trellis-agent-implement` / `trellis-agent-check` / `trellis-agent-research` skills under `.dsh/skills/`. The main session must not load them itself: tell the child to load the matching role skill exactly once. If `trellis_wait` is available, use the default background mode, do independent work, then call `trellis_wait` once per dependent child id and consume each native settlement notice before entering the dependent gate. If it is unavailable, dispatch every child with `run_in_background: false` from the outset. Do not poll, sleep, or start a background child without an event-driven wait path.
-Flow: implement -> `trellis-check` -> `trellis-update-spec` -> commit (Phase 3.4) -> `/trellis:finish-work`.
+On Reasonix, always use `trellis-self-check` for main-session checks. `trellis-check` launches a sub-agent and requires dispatch approval.
+Flow: implement -> check -> `trellis-update-spec` -> commit (Phase 3.4) -> `/trellis:finish-work`.
 Main-session default: implement and check in the main session. Dispatch a sub-agent only for (1) one final `trellis-check` on a task that has `design.md` and is in_progress, (2) two or more independent subtasks that can run without each other's results, or (3) an explicit request in the user's latest message. Never dispatch against a user's refusal or in inline mode; Pi, Oh My Pi and Claude Code refuse other dispatches. When no check sub-agent is released or available, review the changes yourself and label the result 「自检」. Set a released sub-agent's reasoning effort by difficulty. Sub-agent self-exemption: if already running as `trellis-implement`, do NOT spawn another `trellis-implement` or `trellis-check`; if already running as `trellis-check`, do NOT spawn another `trellis-check` or `trellis-implement`. Dispatch is main session only.
 Dispatch prompt starts with `Active task: <task path from task.py current>`. Read context: jsonl entries -> `prd.md` -> `design.md if present` -> `implement.md if present`.
 [/workflow-state:in_progress]
@@ -295,7 +296,7 @@ Goal: classify the request, create a task when one is needed, and produce the pl
 
 #### 1.0 Create task `[required · once]`
 
-Create the task directory as soon as triage says the request needs one; do not ask for permission first. The command sets status to `planning`, writes `task.json`, creates a default `prd.md`, and auto-targets the new task when session identity is available:
+Skip creation if a matching open task exists; use its directory and current phase. Otherwise create the task directory without asking for permission. The command sets status to `planning`, writes `task.json`, creates a default `prd.md`, and auto-targets the new task when session identity is available:
 
 ```bash
 node .trellis/scripts/python.cjs ./.trellis/scripts/task.py create "<task title>" --description "<deliverable>" --slug <name>
@@ -530,7 +531,7 @@ Sub-agent dispatch protocol applies to all platforms and all sub-agents, includi
 
 #### 2.2 Quality check `[required · repeatable]`
 
-**Sub-agent release rule**: check in the main session unless the 2.1 rule releases a `trellis-check` sub-agent. In the main session, load the `trellis-check` skill, verify the changes, and label the result 「自检」 (self-check); do the same when a released check sub-agent is unavailable or refused.
+**Sub-agent release rule**: check in the main session unless the 2.1 rule releases a `trellis-check` sub-agent. In the main session, load `trellis-self-check` on Reasonix or the `trellis-check` skill elsewhere, verify the changes, and label the result 「自检」 (self-check); do the same when a released check sub-agent is unavailable or refused.
 
 [Claude Code, Cursor, OpenCode, codex-sub-agent, Kiro, Gemini, Qoder, CodeBuddy, Copilot, Droid, Pi, Oh My Pi, ZCode, Snow, Reasonix, Trae, Grok, Kimi Code, DeepSeek Harness]
 
@@ -552,7 +553,7 @@ The check agent's job:
 
 [codex-inline, Kilo, Antigravity, Devin]
 
-Load the `trellis-check` skill and verify the code per its guidance:
+Load `trellis-self-check` on Reasonix or the `trellis-check` skill elsewhere and verify the code per its guidance:
 - Spec compliance
 - lint / type-check / tests
 - Cross-layer consistency (when changes span layers)
