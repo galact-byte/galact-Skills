@@ -2,16 +2,30 @@
 
 一套自用的 [Agent Skill](https://agentskills.io)（`SKILL.md` 标准，跨 Claude Code / Codex 等）集合。
 
-**现阶段聚焦渗透测试漏洞挖掘**；后续会按需要扩展写作、工作流、数据处理等其它自用领域。仓库的主要交付物是 `skills/` 下的可复用 Skill，使用者通常只需要复制所需的 Skill 目录，不需要获取整个维护工程。
+涵盖安全测试、Agent 工作流和本地视频诊断。仓库的主要交付物是 `skills/` 下的可复用 Skill，使用者通常只需要复制所需的 Skill 目录，不需要获取整个维护工程。
 
 > ⚠️ **授权与用途声明**：`skills/` 下的渗透 skill 仅用于**你有明确授权**的安全测试、CTF、
 > 教学与研究。每个 skill 内建 scope 确认与“7 问研判”纪律，只在授权范围内取证。
 > 请勿用于未授权目标。
 
+## 本地视频诊断
+
+[下载 video-analysis 独立包](https://github.com/galact-byte/galact-Skills/releases/tag/skill-video-analysis-1.0.0) · [使用说明](skills/video-analysis/SKILL.md) · [报告字段](skills/video-analysis/reference.md)
+
+解压后将 `video-analysis/` 复制到 Agent 的 Skill 目录。准备 Python 3.11+、NumPy、OpenCV 和 PATH 中的 FFmpeg、FFprobe。在 `video-analysis/` 内运行：
+
+```bash
+python scripts/video.py "after.mp4" --out "review/scan"
+python scripts/video.py "after.mp4" --image "detail.png" --peer "before.mp4" --out "review/detail"
+```
+
+第一条命令连续扫描重复帧、时间间隔异常和闪烁候选。第二条用局部截图定位目标，对比同机位、同分辨率的前后版本。结果在 `report.json`；定位明确时另有 `local.png`。报告建议保存在仓库外，输入或参数改变后请换新目录。候选需结合连续画面复核，不能直接视为故障。
+
 ## 仓库结构
 
 ```
-skills/            27 个可复用 skill
+skills/            28 个可复用 skill
+  video-analysis/  本地视频动态异常诊断
   hunt-*/          25 个“单类漏洞与协议测试” skill（ssrf/xss/sqli/…）
   recognize-attack-surface/   攻击面识别与研判总线（路由到各 hunt skill）
   agent-workflow/  通用 Agent 工作流决策 skill
@@ -33,6 +47,8 @@ tests/             skill 校验与本地离线测试
 ```
 
 ## 当前 skill 一览
+
+- **视频诊断**：[video-analysis](skills/video-analysis/SKILL.md) —— 排查卡顿、闪烁、截图对应时间与局部运动差异。使用 Python 3.11+、NumPy、OpenCV、FFmpeg 和 FFprobe，在本地处理视频。
 
 - **单类漏洞猎杀（hunt-\*）**：ssrf、xss、sqli、command-injection、path-traversal、
   xxe、csrf、open-redirect、cache-poisoning、request-smuggling、deserialization、

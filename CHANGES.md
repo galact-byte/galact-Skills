@@ -1,5 +1,11 @@
 # 修改记录 — galact-Skills
 
+## 2026-12-26 — 本地视频动态诊断
+
+- 新增 `video-analysis`，按展示时间戳扫描视频，定位重复、间隔异常和短时局部闪烁候选，支持截图定位及同源片段运动补偿对比。
+- 脚本依赖 Python 3.11+、NumPy、OpenCV、FFmpeg 和 FFprobe。报告目录可复用，不修改源视频；跟踪不可靠时需人工复查。
+- 独立验证：`python -m unittest discover -s tests -p test_video_analysis.py -v`。回退可移除该 Skill 和对应测试，无需迁移数据。
+
 ## v0.2.0 — 专项 Skill 与独立分发
 
 - 补充子域接管、源码与版本控制元数据暴露、JNDI、GraphQL、WebSocket 五个专项 Skill；连同追加的 IDOR、文件上传、OAuth/JWT/SAML、业务逻辑、竞态与 SSTI，共 27 个可复用 Skill。
