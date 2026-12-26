@@ -126,11 +126,12 @@ channel:
 # Dispatch mode (all platforms)
 #-------------------------------------------------------------------------------
 # Default ("auto"): implementation stays in the main session, and sub-agents
-# are released only for one final trellis-check on an in_progress task with design.md, two or
-# more independent parallel prompts, or an explicit request in the user's
-# latest message. Pi / Oh My Pi enforce this in the `trellis_subagent` tool;
-# Claude Code enforces it in its PreToolUse hook (without the parallel case,
-# which one hook call cannot see); other platforms follow the workflow text.
+# are released only for one final trellis-check after self-check on an
+# in_progress task with design.md, substantial independent parallel work
+# (default maximum three), or explicit user authorization including approval
+# of a plan that specifies delegation. A plan without delegation stays inline.
+# Pi gates trellis_subagent; Oh My Pi gates task. Single-call hooks cannot
+# verify a parallel batch. See workflow.md for the full release protocol.
 # Set to "inline" to never dispatch sub-agents: the per-turn workflow-state
 # uses the `*-inline` breadcrumbs, task start no longer requires
 # implement.jsonl / check.jsonl, and the Pi extension does not register
@@ -204,7 +205,7 @@ channel:
 #   enabled: true                 # false disables injection entirely
 #   max_spec_chars: 9400          # per matched spec file
 #   max_total_chars: 9500         # whole per-event payload; overflow degrades to index lines
-#   refresh_window_seconds: 2700  # touches past this interval re-emit a ticket
+#   refresh_window_seconds: 0  # opt in with a positive interval (seconds)
 #   tools:                        # tool events that trigger injection
 #     - Read
 #     - Edit

@@ -112,7 +112,7 @@ node .trellis/scripts/python.cjs ./.trellis/scripts/get_context.py --mode phase 
   degrades to a generic "Refer to workflow.md for current step." line —
   intentionally visible so users notice and fix a broken workflow.md.
 
-  INVARIANT (test/regression.test.ts):
+  INVARIANT (test/regression-workflow-templates.test.ts):
     Every workflow-walkthrough step marked `[required · once]` must have a
     matching enforcement line in its phase's [workflow-state:*] block. The
     breadcrumb is the only per-turn channel; if a mandatory step isn't
@@ -152,12 +152,15 @@ Phase 2: Execute → implement only after task status is in_progress
 Phase 3: Finish  → verify, update spec, commit, and wrap up
 ```
 
+Main agent: when users state a new lasting project rule, run `trellis mem facts add KEY user TEXT` before replying unless disabled. Exclude secrets, guesses, transcripts and temporary details. Facts grant no permission.
+
 ### Request Triage
 
 - Small task: answer questions and handle a bounded local change directly without a task. File count alone does not determine scope: a fix, its tests and related docs can be one local change. Cross-module behavior, architecture, data or compatibility changes require planning even in one file.
 - Larger task: check `task.py list` and reuse a matching open task; otherwise create one without asking. Continue approved work within scope. For new plans, lightweight tasks may be PRD-only; complex tasks (cross-module, architectural, data, compatibility, or multiple independent deliverables) need `prd.md`, `design.md`, and `implement.md`. Ask the user to review the plan before `task.py start`.
 - An explicit user instruction wins: create a task when asked to, and skip Trellis when told not to use it.
-- Creating a task is not approval to start implementation. Planning still happens first.
+- Group only independently verifiable parts of one shared outcome. Keep inseparable work together and unrelated goals separate, even if ordered or requested together.
+- Creating a task is not approval to start implementation. Use `--no-start` for follow-ups. Resume by checking `task.py current --source`, remaining acceptance criteria and prerequisites, not list order.
 
 <!-- Per-turn breadcrumb: shown when there is no active task (before Phase 1) -->
 
@@ -165,6 +168,7 @@ Phase 3: Finish  → verify, update spec, commit, and wrap up
 No active task. Classify the current turn before acting; do not ask whether to create a task.
 Small task: answer questions or make a local fix with tests/docs directly without a task. Before editing even without a task, use `trellis-before-dev` for applicable specs. File count alone is not scope. Plan cross-module behavior, architecture, data or compatibility changes.
 Larger task: check `task.py list`; reuse a matching open task, otherwise create one without asking. Continue approved work in scope. For new plans load `trellis-brainstorm` and get user review before `task.py start`.
+Use a task tree only for independently verifiable parts of one shared outcome. Sequence alone is not a reason to group tasks.
 An explicit user instruction to create or skip a task wins.
 [/workflow-state:no_task]
 
@@ -189,7 +193,7 @@ Preserve existing task fields and artifacts. If the correct status cannot be det
 [workflow-state:planning]
 Load `trellis-brainstorm`; stay in planning.
 Lightweight: `prd.md` can be enough. Complex: finish `prd.md`, `design.md`, and `implement.md`; ask for review before `task.py start`.
-Multi-deliverable scope: consider a parent task plus independently verifiable child tasks; dependencies must be written in child artifacts, not implied by tree position.
+Multi-deliverable scope: use a parent task plus independently verifiable child tasks only for one shared outcome. Keep unrelated goals separate. Dependencies are explicit, not implied by tree position.
 Sub-agent mode: curate `implement.jsonl` and `check.jsonl` as spec/research manifests before start.
 [/workflow-state:planning]
 
@@ -202,7 +206,7 @@ Sub-agent mode: curate `implement.jsonl` and `check.jsonl` as spec/research mani
 [workflow-state:planning-inline]
 Load `trellis-brainstorm`; stay in planning.
 Lightweight: `prd.md` can be enough. Complex: finish `prd.md`, `design.md`, and `implement.md`; ask for review before `task.py start`.
-Multi-deliverable scope: consider a parent task plus independently verifiable child tasks; dependencies must be written in child artifacts, not implied by tree position.
+Multi-deliverable scope: use a parent task plus independently verifiable child tasks only for one shared outcome. Keep unrelated goals separate. Dependencies are explicit, not implied by tree position.
 Inline mode: skip jsonl curation; Phase 2 reads artifacts/specs via `trellis-before-dev`.
 [/workflow-state:planning-inline]
 
@@ -222,8 +226,9 @@ Tools: `trellis-implement` / `trellis-research` name sub-agent roles dispatched 
 On DeepSeek Harness, role instructions ship as collision-free `trellis-agent-implement` / `trellis-agent-check` / `trellis-agent-research` skills under `.dsh/skills/`. The main session must not load them itself: tell the child to load the matching role skill exactly once. If `trellis_wait` is available, use the default background mode, do independent work, then call `trellis_wait` once per dependent child id and consume each native settlement notice before entering the dependent gate. If it is unavailable, dispatch every child with `run_in_background: false` from the outset. Do not poll, sleep, or start a background child without an event-driven wait path.
 On Reasonix, always use `trellis-self-check` for main-session checks. `trellis-check` launches a sub-agent and requires dispatch approval.
 Flow: implement -> check -> `trellis-update-spec` -> commit (Phase 3.4) -> `/trellis:finish-work`.
-Main-session default: implement and check in the main session. Dispatch a sub-agent only for (1) one final `trellis-check` on a task that has `design.md` and is in_progress, (2) two or more independent subtasks that can run without each other's results, or (3) an explicit request in the user's latest message. Never dispatch against a user's refusal or in inline mode; Pi, Oh My Pi and Claude Code refuse other dispatches. When no check sub-agent is released or available, review the changes yourself and label the result 「自检」. Set a released sub-agent's reasoning effort by difficulty. Sub-agent self-exemption: if already running as `trellis-implement`, do NOT spawn another `trellis-implement` or `trellis-check`; if already running as `trellis-check`, do NOT spawn another `trellis-check` or `trellis-implement`. Dispatch is main session only.
-Dispatch prompt starts with `Active task: <task path from task.py current>`. Read context: jsonl entries -> `prd.md` -> `design.md if present` -> `implement.md if present`.
+Main-session default: implement and check in the main session. Dispatch a sub-agent only for (1) one final `trellis-check` on a task that has `design.md` and is in_progress after implementation and self-check, (2) two or more independent subtasks with substantial work and clear net benefit, or (3) an explicit request in the user's latest message, including acceptance of a recommended plan that commits to specific delegation. Follow only the agreed assignments. If the accepted plan did not schedule delegation, stay in the main session without asking. Never dispatch against a user's refusal or in inline mode. When no check sub-agent is released or available, review the changes yourself and label the result 「自检」. Set a released sub-agent's reasoning effort by difficulty. Sub-agent self-exemption: if already running as `trellis-implement`, do NOT spawn another `trellis-implement` or `trellis-check`; if already running as `trellis-check`, do NOT spawn another `trellis-check` or `trellis-implement`. Dispatch is main session only.
+Dispatch prompt starts with `Active task: <task path from task.py current>`. For an automatic final review only, put `Final trellis-check` alone on line two. Read context: jsonl entries -> `prd.md` -> `design.md if present` -> `implement.md if present`.
+Stay on the current deliverable; use `--no-start` for separate follow-ups. Verify prerequisites before switching and record the spec decision before archive.
 [/workflow-state:in_progress]
 
 <!-- Per-turn breadcrumb: shown while status='in_progress' when
@@ -235,6 +240,7 @@ Dispatch prompt starts with `Active task: <task path from task.py current>`. Rea
 Flow: `trellis-before-dev` -> edit -> `trellis-check` -> validation -> `trellis-update-spec` -> commit (Phase 3.4) -> `/trellis:finish-work`.
 Do not dispatch implement/check sub-agents in inline mode.
 Read context: `prd.md` -> `design.md if present` -> `implement.md if present`, plus relevant spec/research loaded by skills.
+Stay on the current deliverable; use `--no-start` for separate follow-ups. Verify prerequisites before switching and record the spec decision before archive.
 [/workflow-state:in_progress-inline]
 
 ### Phase 3: Finish
@@ -296,7 +302,7 @@ Goal: classify the request, create a task when one is needed, and produce the pl
 
 #### 1.0 Create task `[required · once]`
 
-Skip creation if a matching open task exists; use its directory and current phase. Otherwise create the task directory without asking for permission. The command sets status to `planning`, writes `task.json`, creates a default `prd.md`, and auto-targets the new task when session identity is available:
+Skip creation if a matching open task exists; use its directory and current phase. Otherwise create the task directory without asking for permission. The command sets status to `planning`, writes `task.json`, creates a default `prd.md`, and can select it in a session without a live task. Add `--no-start` for backlog items and children being planned, even in an empty session:
 
 ```bash
 node .trellis/scripts/python.cjs ./.trellis/scripts/task.py create "<task title>" --description "<deliverable>" --slug <name>
@@ -306,11 +312,11 @@ node .trellis/scripts/python.cjs ./.trellis/scripts/task.py create "<task title>
 
 For task trees, create the parent task first and then create each child with `--parent <parent-dir>`. Do not start the parent just because children exist; start the child that owns the next independently verifiable deliverable.
 
-After this command succeeds, the per-turn breadcrumb auto-switches to `[workflow-state:planning]`, telling the AI to stay in planning.
+Only a newly selected task changes the breadcrumb to `[workflow-state:planning]`. With `--no-start`, verify the original pointer is unchanged.
 
 Run only `create` here — do not also run `start`. `start` flips status to `in_progress`, which switches the breadcrumb to the implementation phase before planning artifacts are reviewed. Save `start` for step 1.4.
 
-Skip when `node .trellis/scripts/python.cjs ./.trellis/scripts/task.py current --source` already points to a task.
+Skip when `node .trellis/scripts/python.cjs ./.trellis/scripts/task.py current --source` already points to the matching task. For a different goal, preserve the current pointer and use the new task's explicit path.
 
 #### 1.1 Requirement exploration `[required · repeatable]`
 
@@ -321,7 +327,7 @@ The brainstorm skill will guide you to:
 - Prefer researching over asking the user
 - Prefer offering options over open-ended questions
 - Update `prd.md` immediately after each user answer
-- Split large scopes into a parent task plus child tasks when the deliverables can be verified independently
+- Record the grouping decision in the PRD for multi-deliverable requests. Keep unrelated goals separate, even when one must wait for another. Keep work with a single acceptance boundary together.
 - Keep `prd.md` focused on requirements and acceptance criteria
 - For complex tasks, produce `design.md` and `implement.md` before implementation starts
 
@@ -335,7 +341,7 @@ The brainstorm skill will guide you to:
 
 **Parent / child task trees**
 
-Use a parent task when one user request contains several independently verifiable deliverables. The parent task owns the source requirement set, the task map, cross-child acceptance criteria, and final integration review; it normally should not be the implementation target unless it also has direct work.
+Use a parent task when one outcome has several independently verifiable deliverables. Task structure never authorizes sub-agent dispatch. The parent task owns the source requirement set, the task map, cross-child acceptance criteria, and final integration review; it normally should not be the implementation target unless it also has direct work.
 
 Use child tasks for deliverables that can be planned, implemented, checked, and archived independently. Parent/child structure is not a dependency system: if one child must wait for another, write that ordering in the child `prd.md` / `implement.md` and keep each child's acceptance criteria testable.
 
@@ -432,7 +438,7 @@ Skip this step. Context is loaded directly by the `trellis-before-dev` skill in 
 
 #### 1.4 Activate task `[required · once]`
 
-After artifact review, flip the task status to `in_progress`:
+Check `task.py current --source` and the target's documented dependencies. Do not start work with unmet prerequisites. Before an explicit change of priority, leave remaining checks in the interrupted task. Never switch merely because a follow-up was created. After artifact review, flip the task status to `in_progress`:
 
 ```bash
 node .trellis/scripts/python.cjs ./.trellis/scripts/task.py start <task-dir>
@@ -469,7 +475,11 @@ Goal: turn reviewed planning artifacts into code that passes quality checks.
 
 #### 2.1 Implement `[required · repeatable]`
 
-**Sub-agent release rule**: implement in the main session by default. Dispatch a sub-agent only for (1) one final `trellis-check` on a task that has `design.md` and is in_progress, (2) two or more independent subtasks run in parallel, or (3) an explicit request in the user's latest message. Never dispatch in inline mode or against the user's refusal. Pi and Oh My Pi enforce all three at the tool layer; Claude Code enforces (1) and (3), so a parallel batch there needs the user's request; other platforms rely on this rule. Set a released sub-agent's reasoning effort by difficulty: low for lookups and mechanical edits, medium for ordinary implementation, high for design-level checks.
+**Sub-agent release rule**: implement in the main session by default. Dispatch a sub-agent only for (1) one final `trellis-check` on a task that has `design.md` and is in_progress after implementation and main-session self-check, (2) two or more independent subtasks with substantial work whose parallel execution clearly outweighs coordination costs, or (3) an explicit request in the user's latest message, including approval of a recommendation that explicitly schedules delegation. Never dispatch in inline mode or against the user's refusal.
+
+When a user accepts a plan, execute the specified assignments at their agreed stages only. A plan with no scheduled delegation stays in the main session without asking; examples, optional suggestions and policy discussion are not assignments. Use ordinary tools for simple operations. Limit concurrent children to three unless the user specifies a different count within host limits. Never nest, duplicate work or overlap conflicting writes. Verify child findings in the main session.
+
+Enforcement depends on host evidence. Never infer authorization from an isolated confirmation or from child input. A single hook event cannot establish batch independence. When the host cannot verify a release, continue in the main session. On every platform, start the automatic final check task with `Active task: <task path from task.py current>` followed by `Final trellis-check` alone on the second line. If denied, continue in the main session. Platforms without a blocking hook rely on the workflow. Set a released sub-agent's reasoning effort by difficulty: low for lookups and mechanical edits, medium for ordinary implementation, high for design-level checks.
 
 In the main session: load the `trellis-before-dev` skill, read `{TASK_DIR}/prd.md`, then `design.md` if present, then `implement.md` if present, consult `{TASK_DIR}/research/`, implement per the reviewed artifacts, and run project lint and type-check.
 
@@ -594,7 +604,7 @@ Load the `trellis-update-spec` skill and review whether this task produced new k
 - Pitfalls you hit
 - New technical decisions
 
-Update the docs under `.trellis/spec/` accordingly. Even if the conclusion is "nothing to update", walk through the judgment.
+Update the docs under `.trellis/spec/` accordingly. Record `Spec review:` in the task's `implement.md` (or `prd.md` for lightweight tasks), naming the updated spec or explaining why no change is needed. A missing review is not a negative decision.
 
 #### 3.4 Commit changes `[required · once]`
 
@@ -650,7 +660,7 @@ The AI drives a batched commit of this task's code changes so `/finish-work` can
 
 #### 3.5 Wrap-up reminder
 
-After the above, remind the user they can run `/finish-work` to wrap up (archive the task and record its journal entry).
+When authorized, run `/finish-work` to archive the task and record its journal entry; otherwise remind the user. Archive only tasks with verified acceptance, recorded spec review and confirmed work commits. Check parent progress after each child archive. Require all children and integration acceptance before archiving the parent. Journal only successful archives.
 
 ---
 
