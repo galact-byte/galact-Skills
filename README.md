@@ -29,7 +29,7 @@ tests/             skill 校验与本地离线测试
 ```
 <skill>/
 ├── SKILL.md       frontmatter（触发 description）+ 正文（流程与边界）
-├── tools/         可选：部分 Skill 附带的确定性脚本
+├── tools/         可选：部分 Skill 附带的确定性脚本（也可能使用 scripts/）
 └── reference.md   可选：方法、版本条件与官方依据（也可能使用 references/）
 ```
 
@@ -99,7 +99,7 @@ cp -r skills/hunt-ssrf ~/.agents/skills/
 bash tests/run_tests.sh
 ```
 
-它会检查所有 Skill 的 frontmatter、Shell 语法、Python 编译、行尾、交叉引用和 Python `--help` 冒烟导入，并检查本地文档链接、私有依赖和嵌套重复入口，不访问外部测试目标。这些静态与冒烟检查不证明模型在真实任务中的行为或目标漏洞可利用。GitHub Actions 会在 push、pull request 和版本发布时运行相应验证。
+它会检查所有 Skill 的 frontmatter、Shell 语法、Python 编译、行尾、交叉引用和 Python `--help` 冒烟导入，并检查本地文档链接、私有依赖和嵌套重复入口，不访问外部测试目标。本地已安装 Python 3.11+、NumPy、OpenCV、FFmpeg 和 FFprobe 时，还可运行 `python -m unittest discover -s tests -p test_video_analysis.py -v` 执行 `video-analysis` 的合成视频回归测试。这些静态与冒烟检查不证明模型在真实任务中的行为或目标漏洞可利用。GitHub Actions 会在 push、pull request 和版本发布时运行相应验证。
 
 ## Roadmap
 
