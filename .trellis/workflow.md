@@ -68,9 +68,6 @@ node .trellis/scripts/python.cjs ./.trellis/scripts/task.py set-scope <name> <sc
 # Hierarchy (parent/child)
 node .trellis/scripts/python.cjs ./.trellis/scripts/task.py add-subtask <parent> <child>
 node .trellis/scripts/python.cjs ./.trellis/scripts/task.py remove-subtask <parent> <child>
-
-# PR creation
-node .trellis/scripts/python.cjs ./.trellis/scripts/task.py create-pr [name] [--dry-run]
 ```
 
 > Run `node .trellis/scripts/python.cjs ./.trellis/scripts/task.py --help` to see the authoritative, up-to-date list.
@@ -140,8 +137,7 @@ node .trellis/scripts/python.cjs ./.trellis/scripts/get_context.py --mode phase 
       matching phase's `[required · once]` walkthrough steps for sync
     - Run `trellis update` after editing to push the new bodies to
       downstream user projects (block-level managed replacement)
-    - Full runtime contract:
-      .trellis/spec/cli/backend/workflow-state-contract.md
+    - Check the selected workflow's state blocks against the installed platform integration.
 -->
 
 ## Phase Index
@@ -724,7 +720,4 @@ Supported events: `after_create / after_start / after_finish / after_archive`. N
 
 ### Full contract
 
-For the workflow state machine's runtime contract, the locations of all status writers, pseudo-statuses (`no_task` / `stale_<source_type>`), the hook reachability matrix, and other deep details, see:
-
-- `.trellis/spec/cli/backend/workflow-state-contract.md` — runtime contract + writer table + test invariants
-- `.trellis/scripts/inject-workflow-state.py` — actual parser (reads workflow.md only, no embedded text)
+To diagnose missing state prompts, compare the active task status with the selected workflow's `[workflow-state:…]` blocks. Inspect the installed integration, for example `.claude/hooks/inject-workflow-state.py`, `.opencode/plugins/inject-workflow-state.js`, or `.pi/extensions/trellis/index.ts`.
