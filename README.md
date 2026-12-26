@@ -8,27 +8,14 @@
 > 教学与研究。每个 skill 内建 scope 确认与“7 问研判”纪律，只在授权范围内取证。
 > 请勿用于未授权目标。
 
-## 本地视频诊断
-
-[下载 video-analysis 独立包](https://github.com/galact-byte/galact-Skills/releases/tag/skill-video-analysis-1.0.0) · [使用说明](skills/video-analysis/SKILL.md) · [报告字段](skills/video-analysis/reference.md)
-
-解压后将 `video-analysis/` 复制到 Agent 的 Skill 目录。准备 Python 3.11+、NumPy、OpenCV 和 PATH 中的 FFmpeg、FFprobe。在 `video-analysis/` 内运行：
-
-```bash
-python scripts/video.py "after.mp4" --out "review/scan"
-python scripts/video.py "after.mp4" --image "detail.png" --peer "before.mp4" --out "review/detail"
-```
-
-第一条命令连续扫描重复帧、时间间隔异常和闪烁候选。第二条用局部截图定位目标，对比同机位、同分辨率的前后版本。结果在 `report.json`；定位明确时另有 `local.png`。报告建议保存在仓库外，输入或参数改变后请换新目录。候选需结合连续画面复核，不能直接视为故障。
-
 ## 仓库结构
 
 ```
 skills/            28 个可复用 skill
-  video-analysis/  本地视频动态异常诊断
   hunt-*/          25 个“单类漏洞与协议测试” skill（ssrf/xss/sqli/…）
   recognize-attack-surface/   攻击面识别与研判总线（路由到各 hunt skill）
   agent-workflow/  通用 Agent 工作流决策 skill
+  video-analysis/  本地视频动态异常诊断
   _toolbox.md      可选工具速查（随完整分发包提供）
 h1_data/           渗透 skill 的数据处理与蒸馏配方（维护者使用）
 tests/             skill 校验与本地离线测试
@@ -48,8 +35,6 @@ tests/             skill 校验与本地离线测试
 
 ## 当前 skill 一览
 
-- **视频诊断**：[video-analysis](skills/video-analysis/SKILL.md) —— 排查卡顿、闪烁、截图对应时间与局部运动差异。使用 Python 3.11+、NumPy、OpenCV、FFmpeg 和 FFprobe，在本地处理视频。
-
 - **单类漏洞猎杀（hunt-\*）**：ssrf、xss、sqli、command-injection、path-traversal、
   xxe、csrf、open-redirect、cache-poisoning、request-smuggling、deserialization、
   prototype-pollution、auth-bypass、nodejs-permission-bypass、idor、file-upload、
@@ -59,6 +44,7 @@ tests/             skill 校验与本地离线测试
   并处理跨组件攻击链 / 业务逻辑 / 配置错误 / 信息泄露等横切类别。
 - **通用工作流**：agent-workflow —— 判断任务何时可以自主执行、何时需要澄清或明确批准，
   并按风险匹配验证强度。
+- **视频诊断**：[video-analysis](skills/video-analysis/SKILL.md) —— 在本地排查卡顿和闪烁，用截图定位片段，对比两个版本的局部运动差异。
 
 各专项 Skill 可独立复制使用；外部工具按现场已安装能力选择。子域接管区分悬挂线索与实际可接管条件，源码暴露区分元数据与完整源码，JNDI 区分出网查询与代码执行。缺少许可、工具或证据时保留阻塞/未定状态。
 
