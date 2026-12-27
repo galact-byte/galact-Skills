@@ -600,7 +600,7 @@ Load the `trellis-update-spec` skill and review whether this task produced new k
 - Pitfalls you hit
 - New technical decisions
 
-Update the docs under `.trellis/spec/` accordingly. Record `Spec review:` in the task's `implement.md` (or `prd.md` for lightweight tasks), naming the updated spec or explaining why no change is needed. A missing review is not a negative decision.
+Update the docs under `.trellis/spec/` accordingly. Record `Spec review:` in the task's `implement.md` (or `prd.md` for lightweight tasks), citing the new or existing spec section that covers the work diff, or explaining which contracts remain unchanged and why. A missing review is not a negative decision.
 
 #### 3.4 Commit changes `[required · once]`
 
@@ -656,7 +656,7 @@ The AI drives a batched commit of this task's code changes so `/finish-work` can
 
 #### 3.5 Wrap-up reminder
 
-When authorized, run `/finish-work` to archive the task and record its journal entry; otherwise remind the user. Archive only tasks with verified acceptance, recorded spec review and confirmed work commits. Check parent progress after each child archive. Require all children and integration acceptance before archiving the parent. Journal only successful archives.
+After the final work commit, proactively check `get_context.py --mode record` even without a current task pointer. Review only your tasks; hints are not proof or permission. When authorized, run `/finish-work` to archive the task and record its journal entry; otherwise remind the user. Archive only tasks with verified acceptance, recorded spec review and confirmed work commits. Check parent progress after each child archive. Require all children and integration acceptance before archiving the parent. Journal only successful archives.
 
 ---
 
