@@ -19,7 +19,9 @@ def distribution_errors(root: Path) -> list[str]:
         text = doc.read_text(encoding="utf-8")
         for dependency in re.findall(r"_knowledge/[\w.-]+|rules/[\w.-]+\.md|config\.local\.txt", text):
             errors.append(f"{doc.relative_to(root).as_posix()}: 依赖宿主私有文件 {dependency}")
-        for target in re.findall(r"\[[^\]\n]*\]\(([^)\s]+)(?:\s+[^)]*)?\)", text):
+        visible = re.sub(r"```.*?```", "", text, flags=re.S)
+        visible = re.sub(r"`[^`\n]*`", "", visible)
+        for target in re.findall(r"\[[^\]\n]*\]\(([^)\s]+)(?:\s+[^)]*)?\)", visible):
             if re.match(r"[a-zA-Z][\w+.-]*:", target) or target.startswith("#"):
                 continue
             local = target.split("#", 1)[0]
@@ -62,6 +64,10 @@ class DistributionFixtureTests(unittest.TestCase):
     def test_missing_local_reference_is_rejected(self):
         self.write("SKILL.md", "[参考](missing.md)")
         self.assertEqual(distribution_errors(self.root), ["example/SKILL.md: 本地链接不存在 missing.md"])
+
+    def test_link_like_text_in_code_is_ignored(self):
+        self.write("SKILL.md", "匹配 `[a-z]{2}-[a-z]+-[0-9]:[0-9a-f-]{36}` 模式。\n\n```\n[示例](../../docs/missing.md)\n```\n")
+        self.assertEqual(distribution_errors(self.root), [])
 
     def test_private_dependencies_are_rejected(self):
         for dependency in ("_knowledge/test.md", "rules/contract.md", "config.local.txt"):

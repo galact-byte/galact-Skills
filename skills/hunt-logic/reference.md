@@ -42,3 +42,77 @@
 - [OWASP WSTG：业务逻辑测试](https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/10-Business_Logic_Testing/README)
 - [竞态验证](../hunt-race-condition/SKILL.md)
 - [对象授权](../hunt-idor/SKILL.md)
+
+<!-- supplementary-reference:start -->
+
+---
+
+## 补充参考资料
+
+> 本节参考正文按 MIT 许可提供，保留 Copyright (c) 2026 galact-byte；完整许可见 `licenses/Security-Skills-MIT.txt`。本节经过标题与引用适配，不改变其他内容的许可。
+
+### 来源 reference.md 正文
+
+业务逻辑攻击方法与案例参考。来源宿主另附深度 payload 文档，未随本仓库分发。
+
+### 快速手法索引
+
+#### 金额/价格篡改
+
+```
+# 请求体修改
+{"productId": "123", "price": 0.01}        # 改为极小值
+{"productId": "123", "price": -100}         # 负数
+{"productId": "123", "quantity": -1}        # 负数量 → 退款？
+{"productId": "123", "discount": 99999}     # 超额折扣
+
+# 参数添加（原请求无此字段，尝试添加）
+{"productId": "123", "totalAmount": 0}
+{"productId": "123", "isFree": true}
+{"productId": "123", "vipLevel": 10}
+```
+
+#### 流程跳步检查清单
+
+| 步骤 | 跳步方法 | 检查点 |
+|------|----------|--------|
+| 注册→验证邮箱→使用 | 跳过邮箱验证直接调业务接口 | 是否允许未验证账号操作 |
+| 选购→结算→支付→完成 | 直接调"支付成功"回调 | 回调是否校验真实支付 |
+| 提交→初审→终审→执行 | 直接调"终审通过"接口 | 是否校验前置状态 |
+| 旧密码→新密码 | 修改密码时不传/传错旧密码 | 是否校验旧密码 |
+
+#### 状态机测试模板
+
+```
+合法转换: draft → pending → approved → executed → archived
+测试:
+  draft → executed     (跳步)
+  executed → draft     (回退)
+  archived → executed  (死状态复活)
+  approved → approved  (重复操作)
+
+对每个非法转换：
+  1. 直接修改 status 参数
+  2. 调用目标状态的确认接口
+  3. 看响应是否拒绝 + 实际状态是否变化
+```
+
+#### 整数溢出/精度
+
+```
+# 整数溢出（32位有符号）
+quantity: 2147483647  → 再 +1 变负数？
+amount: 2147483648    → 变 0 或负数？
+
+# 浮点精度
+price: 0.1 + 0.2     → 0.30000000000000004
+discount: 33.33%×3   → 99.99% 还是 100%?
+```
+
+### 链接
+
+- 深度 payload：来源宿主私有文档，未随本仓库分发
+- 竞态联动：`hunt-race-condition/SKILL.md`
+- 越权联动：`hunt-idor/SKILL.md`
+
+<!-- supplementary-reference:end -->

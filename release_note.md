@@ -1,17 +1,17 @@
-## 新增 Skill：`video-analysis`
+## 新增 77 个 Skill
 
-相对 v0.2.0，Skill 总数从 27 个增加到 28 个，新增本地视频动态诊断 Skill `video-analysis`（含 `SKILL.md`、`reference.md` 与 `scripts/video.py`）：
+相对 v0.3.0，Skill 总数从 28 个增加到 105 个，原有 Skill 保留。
 
-- **连续扫描**：按展示时间戳（PTS）扫描本地视频，检测重复帧、时间间隔异常、切镜、全局短闪与局部闪烁候选，合并相邻候选并输出 `report.json`。
-- **截图定位与版本对照**：支持通过局部截图跨尺度定位对应片段，并在同源同机位的前后版本间进行双向局部追踪与运动补偿差分对比，生成固定区域对照图 `local.png`。
-- **依赖与边界**：脚本依赖本机 Python 3.11+、NumPy、OpenCV 及 PATH 上的 FFmpeg / FFprobe（无需 PySceneDetect）。仅处理本地普通视频文件，不修改源视频，不覆盖已有报告目录；二维异常与跟踪结果需结合原分辨率前后帧和工程时间线人工复核，不等同于三维穿模或工程根因结论。
+- 安全测试专项扩充：`hunt-*` 增至 70 个，新增 CORS、点击劫持、缓存安全、请求走私、OAuth/SAML、MFA 与验证码、移动端、前端框架、云与基础设施等方向的参考资料。
+- 补充配套流程：新增范围核对、API 与 gRPC 资料复核、密码库使用复核、证据脱敏、报告写作和报告证据校验等 Skill。
+- 完善已有技能：为 16 个 Skill 补充参考资料，保留原有 `SKILL.md` 入口与使用方式。
+- 新增 Skill 提供中文导读，所需参考文档随目录附带，可按需单独安装。
+- 修复分发检查将代码块内的类链接文本误判为失效链接的问题。
 
-## 分发与使用
+## 下载与许可
 
-继续提供 `galact-skills.zip`，其中包含 `skills/`、`LICENSE`、`NOTICE` 和 `licenses/` 下的许可文本。下载后将所需 Skill 目录复制到目标 Agent 的 Skill 扫描目录即可；也可继续通过 README 中的 `npx skills@latest add galact-byte/galact-Skills` 按需安装（如追加 `--skill video-analysis`）。已有同名且自行修改过的 Skill 时，更新前先保留本地修改。
+从本页下载 `galact-skills.zip`，解压后按需复制 `skills/` 下的技能目录。安装方法见 [README](https://github.com/galact-byte/galact-Skills#readme)。
 
-本版已通过离线结构、语法、交叉引用、分发依赖检查以及 `tests/test_video_analysis.py` 的 12 项合成视频回归测试。静态检查与合成视频测试不代表模型在真实任务中的表现或目标漏洞可利用。渗透测试相关 Skill 仍仅用于明确授权的测试、CTF、教学与研究。
+新增内容分别适用 MIT 或 CC BY 4.0；其中改编自 [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) 的内容保留原作者署名，按 CC BY 4.0 提供。具体归属见分发包内的 `NOTICE` 和 `licenses/`，原有原创内容的许可不变。
 
-## 许可说明
-
-沿用 v0.2.0 的 `LicenseRef-Galact-Internal-Use-1.0` 自定义源码可用许可：允许合法个人及公司内部免费使用，免费分发须保留署名与许可并标识修改版；对外售卖、集成进收费产品或提供以软件功能为直接收费内容的服务须另行取得书面商业授权。具体条款与第三方例外见分发包中的 `LICENSE`、`NOTICE` 和 `licenses/`。
+安全测试相关 Skill 仅用于明确授权的测试、CTF、教学与研究。

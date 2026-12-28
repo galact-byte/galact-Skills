@@ -14,6 +14,11 @@ https://github.com/galact-byte/galact-Skills/tree/bf205e66db629754321d6fc00f6d6d
 
 第三方例外
 tests/quick_validate.py 来源于 anthropics/claude-plugins-official 的 skill-creator，继续适用 Apache-2.0；原文件头署名保留，完整许可见 licenses/Apache-2.0.txt。h1_data/ 等第三方平台数据按其来源的权利与使用条件处理。
+
+安全测试技能参考资料
+27 个 Skill 入口及 12 个已有 Skill（hunt-csrf、hunt-file-upload、hunt-graphql、hunt-idor、hunt-open-redirect、hunt-race-condition、hunt-sqli、hunt-ssrf、hunt-ssti、hunt-websocket、hunt-xss、hunt-xxe）的补充章节改编自 elementalsouls/Claude-BugHunter，来源版本为 f2fbee552cee50e7154e843220fed447db42cd98，按 CC BY 4.0 提供，归属 elementalsouls 及其贡献者。公开来源：https://github.com/elementalsouls/Claude-BugHunter 。完整许可与原始通知见 licenses/Claude-BugHunter-CC-BY-4.0.txt、licenses/Claude-BugHunter-NOTICE.txt。
+另有 40 个 Skill 入口及 hunt-auth-bypass、hunt-deserialization、hunt-logic、hunt-oauth-jwt 的补充章节按 MIT 提供，保留 Copyright (c) 2026 galact-byte，完整许可见 licenses/Security-Skills-MIT.txt。
+上述内容由 galact-Skills 维护者添加中文导读、整理入口并适配引用，属于修改版；参考正文随各目录提供，不代表原作者认可本项目。
 无论是否逐项列出，第三方与已有独立有效许可继续适用；本通知不是完整的第三方合规认证。
 
 修改版须标识修改者及修改事实，保留本通知和适用许可；不得冒充官方、虚假背书或将第三方经营行为表示为原作者所为。
