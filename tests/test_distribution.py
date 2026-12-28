@@ -1,6 +1,7 @@
 """验证可分发 Skill 的本地依赖，不联网、不执行目标测试。"""
 from pathlib import Path
 import re
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -17,6 +18,8 @@ def distribution_errors(root: Path) -> list[str]:
                 errors.append(f"{nested.relative_to(root).as_posix()}: 嵌套 Skill 入口")
     for doc in sorted(root.rglob("*.md")):
         text = doc.read_text(encoding="utf-8")
+        errors.extend(f"{doc.relative_to(root).as_posix()}: {error}"
+                      for error in private_metadata_errors(text))
         for dependency in re.findall(r"_knowledge/[\w.-]+|rules/[\w.-]+\.md|config\.local\.txt", text):
             errors.append(f"{doc.relative_to(root).as_posix()}: 依赖宿主私有文件 {dependency}")
         visible = re.sub(r"```.*?```", "", text, flags=re.S)
@@ -30,9 +33,40 @@ def distribution_errors(root: Path) -> list[str]:
     return errors
 
 
+def private_metadata_errors(text: str) -> list[str]:
+    patterns = {
+        "个人机器路径": r"(?i)(?<![\w:])[a-z]:(?:/+|\\+)(?:Users|Tools|Software|work|DevData|tmp)(?:/+|\\+)",
+        "个人主目录": r"(?<![\w/:])/(?:Users|home)/(?!user/|example/|vsphere-ui/)[A-Za-z0-9_.-]+/",
+        "Git Bash 机器路径": r"(?i)(?<![\w/])/[c-z]/(?:work|Tools|Software|Users)/",
+        "私有来源元数据": ("来源："
+                     r"[^\n]*提交 `[^`]+`[^\n]*\.agents/skills/"),
+        "内部验证记录引用": r"docs/verification/[\w.-]+\.md",
+    }
+    return [label for label, pattern in patterns.items() if re.search(pattern, text)]
+
+
 class DistributionTests(unittest.TestCase):
     def test_portable_skill_tree(self):
         self.assertEqual(distribution_errors(SKILLS), [])
+
+    def test_public_tree_has_no_private_metadata(self):
+        tracked = subprocess.check_output(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=ROOT
+        ).decode("utf-8").split("\0")
+        errors = []
+        for name in filter(None, tracked):
+            if name.startswith((".trellis/tasks/", ".trellis/workspace/")):
+                errors.append(f"{name}: 内部任务或会话记录不应分发")
+                continue
+            path = ROOT / name
+            if not path.is_file():
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+            errors.extend(f"{name}: {error}" for error in private_metadata_errors(text))
+        self.assertFalse(errors, "\n".join(errors))
 
     def test_expected_hunt_entries(self):
         for name in ("hunt-subdomain-takeover", "hunt-source-exposure", "hunt-jndi",
@@ -76,6 +110,32 @@ class DistributionFixtureTests(unittest.TestCase):
                 self.assertEqual(distribution_errors(self.root), [
                     f"example/SKILL.md: 依赖宿主私有文件 {dependency}"
                 ])
+
+    def test_private_metadata_is_rejected_in_prose_and_code(self):
+        drive = "C:" + "/" + "Users/local-user/project"
+        for text in (drive, f"```\n{drive}\n```", drive.replace("/", "\\"),
+                     "/" + "home/local-user/project",
+                     "来源：" +
+                     "内部副本，提交 `abcdef`，原文件 `.agents/skills/example/SKILL.md`。",
+                     "/d/" + "work/private-project/",
+                     "docs/" + "verification/private-run.md"):
+            with self.subTest(text=text):
+                self.assertTrue(private_metadata_errors(text))
+
+    def test_personal_path_in_skill_is_rejected(self):
+        path = "D:" + "/" + "Users/local-user/project"
+        self.write("SKILL.md", f"```text\n{path}\n```")
+        self.assertEqual(distribution_errors(self.root), [
+            "example/SKILL.md: 个人机器路径"
+        ])
+
+    def test_public_sources_and_generic_paths_are_allowed(self):
+        self.assertEqual(private_metadata_errors(
+            "https://github.com/example/project/blob/abcdef/skills/example/SKILL.md\n"
+            "Copyright (c) Example Authors\n"
+            "C:" + "\\Windows\\win.ini\n/api/users/example/profile\n"
+            "~/project/skills /home/*/.ssh /home/user/project /home/vsphere-ui/.ssh/"
+        ), [])
 
     def test_nested_entry_is_rejected(self):
         self.write("SKILL.md", "# Entry")

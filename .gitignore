@@ -98,3 +98,9 @@ htmlcov/
 /.trellis/scripts/
 /.trellis/agents/
 /.agents/skills/trellis-*/
+
+# ===== 内部任务与会话记录（仅保留本机） =====
+/.trellis/tasks/
+/.trellis/workspace/
+/.trellis/.current-task
+/.trellis/hooks.local.json
